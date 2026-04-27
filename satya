@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Samiksha vs Satya - Slap Battle</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bangers&display=swap');
+
+        body {
+            background: radial-gradient(circle, #1a1a2e, #16213e);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            margin: 0;
+        }
+
+        .comic-font {
+            font-family: 'Bangers', cursive;
+            letter-spacing: 2px;
+        }
+
+        .arena {
+            position: relative;
+            width: 95%;
+            max-width: 600px;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+            margin-top: 1rem;
+            box-shadow: 0 0 40px rgba(0,0,0,0.3);
+        }
+
+        .character-box {
+            position: relative;
+            width: 140px;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .photo-frame {
+            width: 120px;
+            height: 120px;
+            border: 4px solid #fff;
+            border-radius: 1rem;
+            object-fit: cover;
+            background: #333;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            transition: transform 0.1s;
+            z-index: 10;
+        }
+
+        .hand {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            pointer-events: none;
+            z-index: 100;
+            top: 20px;
+            left: 60px;
+            opacity: 0;
+            transform-origin: bottom center;
+        }
+
+        .hand-animating {
+            animation: hand-slap 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes hand-slap {
+            0% { opacity: 0; transform: rotate(-80deg) translateX(-100px); }
+            20% { opacity: 1; }
+            50% { transform: rotate(30deg) translateX(140px); }
+            70% { transform: rotate(20deg) translateX(130px); }
+            100% { opacity: 0; transform: rotate(0deg) translateX(140px); }
+        }
+
+        .target-hit {
+            animation: target-shake 0.3s ease-out;
+        }
+
+        @keyframes target-shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(15px) rotate(8deg); }
+            50% { transform: translateX(-12px) rotate(-5deg); }
+            100% { transform: translateX(0); }
+        }
+
+        .pow-text {
+            position: absolute;
+            font-size: 4rem;
+            color: #ffde03;
+            text-shadow: 4px 4px 0 #ff0000;
+            pointer-events: none;
+            z-index: 110;
+            opacity: 0;
+            left: 50%;
+            top: 30%;
+            transform: translate(-50%, -50%);
+        }
+
+        .pow-visible {
+            animation: pow-pop 0.4s ease-out forwards;
+        }
+
+        @keyframes pow-pop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(-20deg); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.4) rotate(10deg); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.2) rotate(0deg); }
+        }
+
+        .heart-float {
+            position: absolute;
+            font-size: 2.5rem;
+            color: #ff4d6d;
+            pointer-events: none;
+            z-index: 120;
+            opacity: 0;
+            right: 20px;
+            bottom: 40px;
+        }
+
+        .heart-visible {
+            animation: heart-pop 0.8s ease-out forwards;
+        }
+
+        @keyframes heart-pop {
+            0% { opacity: 0; transform: translateY(0) scale(0.5) rotate(0); }
+            30% { opacity: 1; transform: translateY(-30px) scale(1.2) rotate(-15deg); }
+            100% { opacity: 0; transform: translateY(-80px) scale(1.5) rotate(15deg); }
+        }
+
+        .btn-primary {
+            background: linear-gradient(to bottom, #ef4444, #b91c1c);
+            box-shadow: 0 4px 0 #7f1d1d;
+            transition: all 0.1s;
+        }
+
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #7f1d1d;
+        }
+
+        #camera-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #camera-view {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 1rem;
+            border: 4px solid #fff;
+            transform: scaleX(-1);
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1 class="comic-font text-4xl md:text-6xl text-yellow-400 mt-4 mb-1 drop-shadow-lg text-center">SLAP BATTLE</h1>
+    <p class="mb-4 text-gray-300 text-center uppercase tracking-widest text-xs font-bold">SAMIKSHA vs SATYA</p>
+
+    <div class="arena">
+        <div class="character-box">
+            <span class="comic-font text-pink-400 mb-2 text-xl">SAMIKSHA</span>
+            <img id="slapper-img" src="IMG-20260412-WA0034.jpg" class="photo-frame" alt="Samiksha" onerror="this.onerror=null; this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=Samiksha'">
+            
+            <svg id="slap-hand" class="hand" viewBox="0 0 100 100">
+                <path d="M30,80 Q40,30 50,20 T70,5 T85,20 T85,50 T70,80" fill="#fbc4ab" stroke="#8d5524" stroke-width="2"/>
+                <path d="M50,20 Q45,5 55,0 T65,20" fill="#fbc4ab" />
+                <path d="M60,15 Q65,0 75,0 T80,15" fill="#fbc4ab" />
+                <path d="M75,20 Q80,5 90,5 T95,20" fill="#fbc4ab" />
+            </svg>
+        </div>
+
+        <div id="pow" class="pow-text comic-font">SLAP!</div>
+
+        <div class="character-box">
+            <span class="comic-font text-blue-400 mb-2 text-xl">SATYA</span>
+            <img id="target-img" src="WhatsApp Image 2026-04-21 at 12.22.08.jpeg" class="photo-frame" alt="Satya" onerror="this.onerror=null; this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=Satya'">
+            <div id="heart" class="heart-float">❤️</div>
+        </div>
+    </div>
+
+    <div class="flex flex-col items-center mb-6">
+        <div class="text-3xl font-bold bg-white/10 px-8 py-2 rounded-full border border-white/20 shadow-inner">
+            Total Slaps: <span id="global-count" class="text-yellow-400">0</span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl px-4 pb-8">
+        <div class="md:col-span-2">
+            <button onclick="slap()" id="slap-btn" class="w-full btn-primary py-5 rounded-2xl comic-font text-3xl text-white transition-all">
+                SMACK SATYA!
+            </button>
+        </div>
+        
+        <div class="bg-white/5 p-4 rounded-xl border border-white/10 flex flex-col gap-2">
+            <button onclick="openCamera('slapperPhoto')" class="bg-pink-600 hover:bg-pink-500 text-white font-bold py-3 rounded-lg text-xs transition-colors uppercase">
+                📷 Update Samiksha Face
+            </button>
+            <button onclick="resetSamiksha()" class="text-[9px] text-pink-300 hover:text-white uppercase tracking-widest transition-colors text-center">
+                Reset to Default
+            </button>
+        </div>
+
+        <div class="bg-white/5 p-4 rounded-xl border border-white/10 flex flex-col justify-center items-center opacity-50 cursor-not-allowed">
+            <div class="text-blue-400 mb-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <p class="text-[11px] text-center text-blue-300 uppercase font-bold tracking-widest">Satya Photo Locked</p>
+        </div>
+
+        <div class="md:col-span-2 text-center mt-2">
+            <p class="text-[10px] text-gray-500 uppercase tracking-widest font-bold">Server Connection: <span id="status" class="text-yellow-600">Syncing...</span></p>
+        </div>
+    </div>
+
+    <div id="camera-overlay">
+        <h2 class="comic-font text-3xl mb-4 text-yellow-400">READY FOR BATTLE?</h2>
+        <video id="camera-view" autoplay playsinline></video>
+        <div class="flex gap-4 mt-6">
+            <button id="snap-btn" class="bg-white text-black font-bold px-8 py-3 rounded-full uppercase hover:bg-gray-200 transition-colors">Capture</button>
+            <button id="cancel-camera-btn" class="bg-red-600 text-white font-bold px-8 py-3 rounded-full uppercase hover:bg-red-500 transition-colors">Cancel</button>
+        </div>
+        <canvas id="snapshot-canvas" style="display:none;"></canvas>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, setDoc, getDoc, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Local asset fallbacks
+        const FILE_SAMIKSHA = "IMG-20260412-WA0034.jpg";
+        const FILE_SATYA = "WhatsApp Image 2026-04-21 at 12.22.08.jpeg";
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'slap-battle-final-v2';
+
+        const slapperImg = document.getElementById('slapper-img');
+        const targetImg = document.getElementById('target-img');
+        const slapHand = document.getElementById('slap-hand');
+        const pow = document.getElementById('pow');
+        const heart = document.getElementById('heart');
+        const globalCountDisplay = document.getElementById('global-count');
+        const statusDisplay = document.getElementById('status');
+
+        let isAnimating = false;
+        let user = null;
+        let activeTarget = null;
+        let videoStream = null;
+
+        const gameDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'gameState', 'main');
+
+        function updateImageDisplay(imgElement, cloudSource, localFile) {
+            if (cloudSource && cloudSource.startsWith('data:image')) {
+                imgElement.src = cloudSource;
+            } else {
+                imgElement.src = localFile;
+            }
+        }
+
+        const initAuth = async () => {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) { 
+                statusDisplay.innerText = "Offline Mode"; 
+                statusDisplay.className = "text-red-400";
+            }
+        };
+
+        onAuthStateChanged(auth, (u) => {
+            user = u;
+            if (user) {
+                statusDisplay.innerText = "ONLINE";
+                statusDisplay.className = "text-green-400";
+                startSync();
+            }
+        });
+
+        async function startSync() {
+            try {
+                const snap = await getDoc(gameDocRef);
+                if (!snap.exists()) {
+                    await setDoc(gameDocRef, { slaps: 0, slapperPhoto: null });
+                }
+                onSnapshot(gameDocRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        globalCountDisplay.innerText = (data.slaps || 0).toLocaleString();
+                        updateImageDisplay(slapperImg, data.slapperPhoto, FILE_SAMIKSHA);
+                        targetImg.src = FILE_SATYA;
+                    }
+                }, (err) => { 
+                    console.error("Sync Error:", err); 
+                    statusDisplay.innerText = "Sync Error";
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        window.openCamera = async (target) => {
+            activeTarget = target;
+            const overlay = document.getElementById('camera-overlay');
+            const video = document.getElementById('camera-view');
+            overlay.style.display = 'flex';
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user', width: 640, height: 640 } 
+                });
+                video.srcObject = videoStream;
+            } catch (err) {
+                statusDisplay.innerText = "Cam Blocked";
+                closeCamera();
+            }
+        };
+
+        const closeCamera = () => {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+            document.getElementById('camera-overlay').style.display = 'none';
+        };
+        window.closeCamera = closeCamera;
+
+        const takeSnapshot = async () => {
+            const video = document.getElementById('camera-view');
+            const canvas = document.getElementById('snapshot-canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = 400;
+            canvas.height = 400;
+            const size = Math.min(video.videoWidth, video.videoHeight);
+            const xOffset = (video.videoWidth - size) / 2;
+            const yOffset = (video.videoHeight - size) / 2;
+            context.translate(canvas.width, 0);
+            context.scale(-1, 1);
+            context.drawImage(video, xOffset, yOffset, size, size, 0, 0, 400, 400);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+            if (user) { await updateDoc(gameDocRef, { [activeTarget]: dataUrl }); }
+            closeCamera();
+        };
+
+        window.resetSamiksha = async () => {
+            if (user) { await updateDoc(gameDocRef, { slapperPhoto: null }); }
+        };
+
+        window.slap = async () => {
+            if (isAnimating || !user) return;
+            isAnimating = true;
+            slapHand.classList.add('hand-animating');
+            setTimeout(() => {
+                targetImg.classList.add('target-hit');
+                pow.classList.add('pow-visible');
+                heart.classList.add('heart-visible');
+                updateDoc(gameDocRef, { slaps: increment(1) }).catch(() => {});
+            }, 200);
+            setTimeout(() => {
+                slapHand.classList.remove('hand-animating');
+                targetImg.classList.remove('target-hit');
+                pow.classList.remove('pow-visible');
+                heart.classList.remove('heart-visible');
+                isAnimating = false;
+            }, 800);
+        };
+
+        document.getElementById('snap-btn').onclick = takeSnapshot;
+        document.getElementById('cancel-camera-btn').onclick = closeCamera;
+
+        window.onload = () => {
+            initAuth();
+        };
+    </script>
+</body>
+</html>
